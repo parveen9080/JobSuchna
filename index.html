@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>JobSuchna - Latest Government Jobs in India</title>
+
+    <meta
+      name="description"
+      content="Find latest government jobs, results, admit cards, answer keys and admissions across India."
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <p>Welcome to JobSuchna | India's Job Information Portal</p>
+      <div class="language"><span>हिंदी</span> | <span>English</span></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <h1>Job<span>Suchna</span></h1>
+        <p>नौकरी की सही जानकारी, सबसे पहले!</p>
+      </div>
+
+      <nav>
+        <a href="#">Home</a>
+        <a href="#jobs">Latest Jobs</a>
+        <a href="#results">Results</a>
+        <a href="#admit">Admit Card</a>
+        <a href="#categories">Categories</a>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-tag">YOUR CAREER STARTS HERE</span>
+
+        <h2>
+          Find Your Dream<br />
+          <span>Government Job</span>
+        </h2>
+
+        <p>
+          भारत की सभी सरकारी नौकरियों, रिजल्ट और एडमिट कार्ड की जानकारी एक ही
+          जगह।
+        </p>
+
+        <div class="search-box">
+          <input
+            type="text"
+            id="jobSearchInput"
+            placeholder="Search jobs, exams, results..."
+          />
+
+          <button type="button" id="jobSearchBtn">Search Jobs</button>
+        </div>
+
+        <div class="hero-info">
+          <span>✓ All India Jobs</span>
+          <span>✓ Latest Updates</span>
+          <span>✓ Official Links</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Links -->
+    <section class="quick-links">
+      <a href="#jobs" class="quick-card">
+        <span>💼</span>
+        <h3>Latest Jobs</h3>
+        <p>नई भर्तियां</p>
+      </a>
+
+      <a href="#results" class="quick-card">
+        <span>🏆</span>
+        <h3>Results</h3>
+        <p>परीक्षा परिणाम</p>
+      </a>
+
+      <a href="#admit" class="quick-card">
+        <span>🎫</span>
+        <h3>Admit Cards</h3>
+        <p>एडमिट कार्ड</p>
+      </a>
+
+      <a href="#answer" class="quick-card">
+        <span>📝</span>
+        <h3>Answer Key</h3>
+        <p>उत्तर कुंजी</p>
+      </a>
+
+      <a href="#admission" class="quick-card">
+        <span>🎓</span>
+        <h3>Admissions</h3>
+        <p>प्रवेश जानकारी</p>
+      </a>
+    </section>
+
+    <!-- Categories -->
+    <section class="section" id="categories">
+      <div class="section-heading">
+        <div>
+          <span class="section-tag">EXPLORE OPPORTUNITIES</span>
+          <h2>Popular Categories</h2>
+          <p>Find jobs according to your interests.</p>
+        </div>
+      </div>
+
+      <div class="category-grid">
+        <div class="category-card">
+          🏛️
+          <h3>SSC Jobs</h3>
+        </div>
+        <div class="category-card">
+          🚆
+          <h3>Railway Jobs</h3>
+        </div>
+        <div class="category-card">
+          👮
+          <h3>Police Jobs</h3>
+        </div>
+        <div class="category-card">
+          🪖
+          <h3>Defence Jobs</h3>
+        </div>
+        <div class="category-card">
+          🏦
+          <h3>Banking Jobs</h3>
+        </div>
+        <div class="category-card">
+          📚
+          <h3>Teaching Jobs</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Jobs -->
+    <section class="section latest-section" id="jobs">
+      <div class="section-heading">
+        <div>
+          <span class="section-tag">FRESH OPPORTUNITIES</span>
+          <h2>Latest Government Jobs</h2>
+          <p>Explore the latest recruitment notifications.</p>
+        </div>
+
+        <a href="all-jobs.html">View All Jobs →</a>
+      </div>
+      <p
+        id="noJobsMessage"
+        style="display: none; color: #dc2626; padding: 15px 0"
+      >
+        No Jobs Found. Please try another search.
+      </p>
+      <div class="job-card">
+        <div>
+          <span class="job-status">NEW UPDATE</span>
+          <h3>Latest SSC Recruitment</h3>
+          <p>Staff Selection Commission</p>
+        </div>
+        <a href="job-details.html?job=ssc">View Details →</a>
+      </div>
+
+      <div class="job-card">
+        <div>
+          <span class="job-status">NEW UPDATE</span>
+          <h3>Latest Railway Recruitment</h3>
+          <p>Railway Recruitment Board</p>
+        </div>
+        <a href="job-details.html?job=railway">View Details →</a>
+      </div>
+
+      <div class="job-card">
+        <div>
+          <span class="job-status">NEW UPDATE</span>
+          <h3>Latest Banking Recruitment</h3>
+          <p>Banking Sector</p>
+        </div>
+        <a href="job-details.html?job=banking">View Details →</a>
+      </div>
+
+      <p class="demo-note">
+        Demo listings only. Official vacancies will be published after
+        notification verification.
+      </p>
+    </section>
+
+    <!-- Results and Admit Cards -->
+    <section class="section updates-grid">
+      <div class="update-box" id="results">
+        <h2>Latest Results</h2>
+        <p>Check examination results and merit lists.</p>
+        <a href="#">View Results →</a>
+      </div>
+
+      <div class="update-box" id="admit">
+        <h2>Admit Cards</h2>
+        <p>Find your latest examination admit cards.</p>
+        <a href="#">View Admit Cards →</a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <h2>JobSuchna</h2>
+      <p>नौकरी की सही जानकारी, सबसे पहले!</p>
+      <p>Independent Government Job Information Portal</p>
+      <p>© 2026 JobSuchna. All Rights Reserved.</p>
+    </footer>
+    <script src="js/script.js"></script>
+  </body>
+</html>

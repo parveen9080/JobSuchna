@@ -1,0 +1,267 @@
+/* =====================================
+   JOB SUCHNA - JOB DETAILS PAGE
+===================================== */
+
+/* Breadcrumb */
+
+.breadcrumb {
+  width: 90%;
+  max-width: 1200px;
+  margin: 25px auto;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.breadcrumb a {
+  color: #173b72;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Job Hero */
+
+.job-detail-hero {
+  background: #173b72;
+  color: #ffffff;
+  padding: 40px 5%;
+}
+
+.job-status {
+  display: inline-block;
+  background: #f59e0b;
+  color: #173b72;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+}
+
+.job-detail-hero h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.job-detail-hero > p {
+  color: #e2e8f0;
+  font-size: 17px;
+  margin-bottom: 18px;
+}
+
+.job-hero-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+/* Main Layout */
+
+.job-detail-container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 35px auto 60px;
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 25px;
+  align-items: start;
+}
+
+.job-detail-main {
+  min-width: 0;
+}
+
+/* Detail Boxes */
+
+.detail-box,
+.sidebar-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+}
+
+.detail-box h2 {
+  color: #173b72;
+  font-size: 21px;
+  margin-bottom: 20px;
+  padding-left: 12px;
+  border-left: 4px solid #f59e0b;
+}
+
+/* Overview Grid */
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.overview-grid > div {
+  background: #f3f6fa;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.overview-grid span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.overview-grid strong {
+  color: #173b72;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Tables */
+
+.detail-box table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.detail-box table td,
+.detail-box table th {
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  font-size: 14px;
+}
+
+.detail-box table th {
+  background: #173b72;
+  color: #ffffff;
+}
+
+.detail-box table td {
+  color: #475569;
+}
+
+.detail-box table tr:nth-child(even) {
+  background: #f3f6fa;
+}
+
+/* Paragraphs and Lists */
+
+.detail-box p {
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.detail-box ul {
+  padding-left: 22px;
+  color: #475569;
+}
+
+.detail-box li {
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+/* Sidebar */
+
+.job-detail-sidebar {
+  min-width: 0;
+}
+
+.sidebar-box h3 {
+  color: #173b72;
+  font-size: 19px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f59e0b;
+}
+
+.sidebar-box p {
+  color: #475569;
+  font-size: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+
+.sidebar-box a.job-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.sidebar-box a.job-link:hover {
+  color: #f59e0b;
+  text-decoration: underline;
+}
+
+
+.sidebar-box small {
+  display: block;
+  color: #64748b;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+  .job-detail-container {
+    grid-template-columns: 1fr;
+  }
+
+  .job-detail-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+
+  .overview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .job-detail-container {
+    width: 94%;
+  }
+
+  .job-detail-hero {
+    padding: 30px 5%;
+  }
+
+  .job-detail-hero h1 {
+    font-size: 25px;
+  }
+
+  .job-hero-info {
+    gap: 12px;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-box,
+  .sidebar-box {
+    padding: 18px;
+  }
+
+  .detail-box h2 {
+    font-size: 19px;
+  }
+
+  .detail-box table td,
+  .detail-box table th {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .job-detail-sidebar {
+    grid-template-columns: 1fr;
+  }
+}

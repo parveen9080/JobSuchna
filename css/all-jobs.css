@@ -1,0 +1,208 @@
+/* =====================================
+   JOB SUCHNA - ALL JOBS PAGE
+===================================== */
+
+.all-jobs-hero {
+  background: #173b72;
+  color: #ffffff;
+  text-align: center;
+  padding: 65px 20px;
+}
+
+.all-jobs-hero span {
+  display: inline-block;
+  background: #f59e0b;
+  color: #173b72;
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.all-jobs-hero h1 {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.all-jobs-hero p {
+  color: #e2e8f0;
+  font-size: 16px;
+}
+
+/* Main Container */
+
+.all-jobs-container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 45px auto 65px;
+}
+
+.all-jobs-heading {
+  margin-bottom: 25px;
+}
+
+.all-jobs-heading h2 {
+  color: #173b72;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.all-jobs-heading p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Job Cards */
+
+.all-job-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  transition: 0.25s ease;
+}
+
+.all-job-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+.all-job-card h3 {
+  color: #173b72;
+  font-size: 19px;
+  margin: 12px 0 7px;
+}
+
+.all-job-card p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.all-job-card a {
+  display: inline-block;
+  background: #173b72;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: 0.2s ease;
+}
+
+.all-job-card a:hover {
+  background: #f59e0b;
+  color: #173b72;
+}
+
+/* Demo Note */
+
+.all-jobs-container .demo-note {
+  background: #fff8e7;
+  border-left: 4px solid #f59e0b;
+  color: #79520b;
+  padding: 15px;
+  border-radius: 6px;
+  margin-top: 25px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .all-jobs-hero {
+    padding: 48px 18px;
+  }
+
+  .all-jobs-hero h1 {
+    font-size: 27px;
+  }
+
+  .all-jobs-container {
+    width: 94%;
+    margin-top: 30px;
+  }
+
+  .all-job-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .all-job-card a {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
+
+/* =====================================
+   ALL JOBS - SEARCH & CATEGORY FILTER
+===================================== */
+
+.all-jobs-filters {
+  display: flex;
+  gap: 15px;
+  margin: 25px 0 30px;
+}
+
+.all-jobs-filters input,
+.all-jobs-filters select {
+  height: 48px;
+  padding: 0 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #173b72;
+  font-size: 14px;
+  outline: none;
+}
+
+.all-jobs-filters input {
+  flex: 1;
+  min-width: 0;
+}
+
+.all-jobs-filters select {
+  width: 230px;
+  cursor: pointer;
+}
+
+.all-jobs-filters input:focus,
+.all-jobs-filters select:focus {
+  border-color: #173b72;
+  box-shadow: 0 0 0 3px rgba(23, 59, 114, 0.1);
+}
+
+@media (max-width: 600px) {
+  .all-jobs-filters {
+    flex-direction: column;
+  }
+
+  .all-jobs-filters select {
+    width: 100%;
+  }
+}
+
+/* No Jobs Found Message */
+
+.no-jobs-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 20px 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
