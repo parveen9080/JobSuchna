@@ -68,55 +68,12 @@
         <p>Browse available recruitment information.</p>
       </div>
 
-      <div class="all-job-card">
-        <div class="job-card-content">
-          <span class="job-status">DEMO LISTING</span>
-
-          <h3>Latest SSC Recruitment</h3>
-
-          <p class="job-organization">Staff Selection Commission</p>
-
-          <div class="job-meta">
-            <p><strong>Qualification:</strong> Check Official Notification</p>
-            <p><strong>Location:</strong> As per Notification</p>
-            <p><strong>Status:</strong> Demo Listing</p>
-          </div>
-        </div>
-
-        <a href="job-details.html?job=ssc">View Details →</a>
-      </div>
-
-      <div class="all-job-card">
-        <div>
-          <span class="job-status">NEW UPDATE</span>
-          <h3>Latest Railway Recruitment</h3>
-          <p>Railway Recruitment Board</p>
-          <p><strong>Qualification:</strong> 10th / 12th / Graduate</p>
-          <p><strong>Location:</strong> All India</p>
-        </div>
-        <a href="job-details.html?job=railway">View Details →</a>
-      </div>
-
-      <div class="all-job-card">
-        <div>
-          <span class="job-status">NEW UPDATE</span>
-          <h3>Latest Banking Recruitment</h3>
-          <p>Banking Sector</p>
-        </div>
-        <a href="job-details.html?job=banking">View Details →</a>
+      <div id="allJobsContainer">
+        <p>Loading government jobs...</p>
       </div>
 
       <p id="allJobsNoResults" class="no-jobs-message" style="display: none">
         No Jobs Found. Please try another search.
-      </p>
-
-      <p id="allJobsNoResults" class="no-jobs-message" style="display: none">
-        No Jobs Found. Please try another search.
-      </p>
-
-      <p class="demo-note">
-        Demo listings only. Official vacancies will be published after
-        notification verification.
       </p>
     </main>
 
@@ -127,6 +84,8 @@
       <p>Independent Government Job Information Portal</p>
       <p>© 2026 JobSuchna. All Rights Reserved.</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
     <script src="js/script.js"></script>
   </body>
 </html>

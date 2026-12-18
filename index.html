@@ -152,43 +152,17 @@
 
         <a href="all-jobs.html">View All Jobs →</a>
       </div>
+
       <p
         id="noJobsMessage"
         style="display: none; color: #dc2626; padding: 15px 0"
       >
         No Jobs Found. Please try another search.
       </p>
-      <div class="job-card">
-        <div>
-          <span class="job-status">NEW UPDATE</span>
-          <h3>Latest SSC Recruitment</h3>
-          <p>Staff Selection Commission</p>
-        </div>
-        <a href="job-details.html?job=ssc">View Details →</a>
-      </div>
 
-      <div class="job-card">
-        <div>
-          <span class="job-status">NEW UPDATE</span>
-          <h3>Latest Railway Recruitment</h3>
-          <p>Railway Recruitment Board</p>
-        </div>
-        <a href="job-details.html?job=railway">View Details →</a>
+      <div id="latestJobsContainer">
+        <p>Loading latest jobs...</p>
       </div>
-
-      <div class="job-card">
-        <div>
-          <span class="job-status">NEW UPDATE</span>
-          <h3>Latest Banking Recruitment</h3>
-          <p>Banking Sector</p>
-        </div>
-        <a href="job-details.html?job=banking">View Details →</a>
-      </div>
-
-      <p class="demo-note">
-        Demo listings only. Official vacancies will be published after
-        notification verification.
-      </p>
     </section>
 
     <!-- Results and Admit Cards -->
@@ -213,6 +187,8 @@
       <p>Independent Government Job Information Portal</p>
       <p>© 2026 JobSuchna. All Rights Reserved.</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
     <script src="js/script.js"></script>
   </body>
 </html>

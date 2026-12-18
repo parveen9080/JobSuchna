@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobSuchna Admin Dashboard</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f6fb;
+        color: #222;
+      }
+
+      header {
+        background: #1e293b;
+        color: white;
+        padding: 18px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+      }
+
+      header button,
+      .submit-btn {
+        background: #2563eb;
+        color: white;
+        border: 0;
+        padding: 11px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      main {
+        width: 92%;
+        max-width: 1000px;
+        margin: 30px auto;
+      }
+
+      .panel {
+        background: white;
+        padding: 24px;
+        margin-bottom: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      h2 {
+        margin-top: 0;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 15px;
+      }
+
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+
+      .full {
+        grid-column: 1 / -1;
+      }
+
+      .submit-btn {
+        margin-top: 18px;
+        width: 100%;
+      }
+
+      .record {
+        border: 1px solid #e5e7eb;
+        padding: 15px;
+        margin-top: 12px;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+      }
+
+      .delete-btn {
+        background: #dc2626;
+        color: white;
+        border: 0;
+        padding: 8px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .message {
+        margin-top: 12px;
+        font-size: 14px;
+      }
+
+      @media (max-width: 600px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .full {
+          grid-column: auto;
+        }
+        header {
+          flex-wrap: wrap;
+        }
+        .panel {
+          padding: 17px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h2>JobSuchna Admin</h2>
+      <button id="logoutBtn">Logout</button>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2>Add New Government Job</h2>
+
+        <form id="jobForm">
+          <div class="form-grid">
+            <input name="title" placeholder="Job Title" required />
+
+            <input name="organization" placeholder="Organization" required />
+
+            <select name="category" required>
+              <option value="">Select Category</option>
+              <option>Central Government</option>
+              <option>State Government</option>
+              <option>Railway</option>
+              <option>Banking</option>
+              <option>SSC</option>
+              <option>UPSC</option>
+              <option>Defence</option>
+              <option>Other</option>
+            </select>
+
+            <input name="location" placeholder="Location" />
+
+            <input name="qualification" placeholder="Qualification" />
+
+            <input
+              name="vacancies"
+              type="number"
+              min="0"
+              placeholder="Total Vacancies"
+            />
+
+            <label>
+              Last Date
+              <input name="last_date" type="date" />
+            </label>
+
+            <select name="status">
+              <option value="Active">Active</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Closed">Closed</option>
+            </select>
+
+            <input
+              class="full"
+              name="notification_url"
+              type="url"
+              placeholder="Official Notification PDF URL"
+            />
+
+            <input
+              class="full"
+              name="apply_url"
+              type="url"
+              placeholder="Apply Online URL"
+            />
+
+            <input
+              class="full"
+              name="official_url"
+              type="url"
+              placeholder="Official Website URL"
+            />
+
+            <textarea
+              class="full"
+              name="description"
+              placeholder="Job Description"
+            ></textarea>
+          </div>
+
+          <button class="submit-btn" type="submit">Publish Job</button>
+          <p class="message" id="jobMessage"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Add Important Notice</h2>
+
+        <form id="noticeForm">
+          <div class="form-grid">
+            <input name="title" placeholder="Notice Title" required />
+
+            <input name="organization" placeholder="Organization" required />
+
+            <select name="notice_type" required>
+              <option value="">Select Notice Type</option>
+              <option>Admit Card</option>
+              <option>Result</option>
+              <option>Exam Date</option>
+              <option>Answer Key</option>
+              <option>Application Update</option>
+              <option>Correction Window</option>
+              <option>Other</option>
+            </select>
+
+            <label>
+              Notice Date
+              <input name="notice_date" type="date" />
+            </label>
+
+            <input
+              class="full"
+              name="notice_url"
+              type="url"
+              placeholder="Official Notice URL"
+            />
+
+            <input
+              class="full"
+              name="related_job_id"
+              type="number"
+              min="1"
+              placeholder="Related Job ID (optional)"
+            />
+
+            <select name="status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+
+            <textarea
+              class="full"
+              name="description"
+              placeholder="Notice Description"
+            ></textarea>
+          </div>
+
+          <button class="submit-btn" type="submit">Publish Notice</button>
+          <p class="message" id="noticeMessage"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Published Jobs</h2>
+        <div id="jobsList">Loading jobs...</div>
+      </section>
+
+      <section class="panel">
+        <h2>Published Notices</h2>
+        <div id="noticesList">Loading notices...</div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <script>
+      const ADMIN_ID = "bc0b9c84-878b-4807-aff0-157974658bcf";
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      async function checkAdmin() {
+        const { data, error } = await supabaseClient.auth.getUser();
+
+        if (error || !data.user || data.user.id !== ADMIN_ID) {
+          await supabaseClient.auth.signOut();
+          window.location.href = "admin.html";
+          return false;
+        }
+
+        return true;
+      }
+
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await supabaseClient.auth.signOut();
+          window.location.href = "admin.html";
+        });
+
+      function getFormData(form) {
+        return Object.fromEntries(new FormData(form).entries());
+      }
+
+      document
+        .getElementById("jobForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const message = document.getElementById("jobMessage");
+          const raw = getFormData(this);
+
+          const job = {
+            title: raw.title.trim(),
+            organization: raw.organization.trim(),
+            category: raw.category,
+            location: raw.location.trim() || null,
+            qualification: raw.qualification.trim() || null,
+            vacancies: raw.vacancies ? Number(raw.vacancies) : null,
+            last_date: raw.last_date || null,
+            status: raw.status,
+            notification_url: raw.notification_url || null,
+            apply_url: raw.apply_url || null,
+            official_url: raw.official_url || null,
+            description: raw.description.trim() || null,
+          };
+
+          message.textContent = "Publishing job...";
+
+          const { error } = await supabaseClient.from("jobs").insert(job);
+
+          if (error) {
+            message.textContent = "Error: " + error.message;
+            return;
+          }
+
+          this.reset();
+          message.textContent = "Job published successfully!";
+          loadJobs();
+        });
+
+      document
+        .getElementById("noticeForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const message = document.getElementById("noticeMessage");
+          const raw = getFormData(this);
+
+          const notice = {
+            title: raw.title.trim(),
+            organization: raw.organization.trim(),
+            notice_type: raw.notice_type,
+            notice_date: raw.notice_date || null,
+            notice_url: raw.notice_url || null,
+            related_job_id: raw.related_job_id
+              ? Number(raw.related_job_id)
+              : null,
+            status: raw.status,
+            description: raw.description.trim() || null,
+          };
+
+          message.textContent = "Publishing notice...";
+
+          const { error } = await supabaseClient.from("notices").insert(notice);
+
+          if (error) {
+            message.textContent = "Error: " + error.message;
+            return;
+          }
+
+          this.reset();
+          message.textContent = "Notice published successfully!";
+          loadNotices();
+        });
+
+      async function loadJobs() {
+        const list = document.getElementById("jobsList");
+        const { data, error } = await supabaseClient
+          .from("jobs")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          list.textContent = "Error loading jobs: " + error.message;
+          return;
+        }
+
+        list.innerHTML = data.length
+          ? data
+              .map(
+                (job) => `
+        <div class="record">
+            <strong>${escapeHTML(job.title)}</strong>
+            <p>${escapeHTML(job.organization)} · ${escapeHTML(job.status)}</p>
+            <button class="delete-btn" data-delete-job="${job.id}">Delete</button>
+        </div>
+    `,
+              )
+              .join("")
+          : "No jobs published yet.";
+      }
+
+      async function loadNotices() {
+        const list = document.getElementById("noticesList");
+        const { data, error } = await supabaseClient
+          .from("notices")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          list.textContent = "Error loading notices: " + error.message;
+          return;
+        }
+
+        list.innerHTML = data.length
+          ? data
+              .map(
+                (notice) => `
+        <div class="record">
+            <strong>${escapeHTML(notice.title)}</strong>
+            <p>${escapeHTML(notice.organization)} · ${escapeHTML(notice.notice_type)}</p>
+            <button class="delete-btn" data-delete-notice="${notice.id}">Delete</button>
+        </div>
+    `,
+              )
+              .join("")
+          : "No notices published yet.";
+      }
+
+      document.addEventListener("click", async function (e) {
+        const jobId = e.target.dataset.deleteJob;
+        const noticeId = e.target.dataset.deleteNotice;
+
+        if (jobId && confirm("Delete this job?")) {
+          const { error } = await supabaseClient
+            .from("jobs")
+            .delete()
+            .eq("id", jobId);
+          if (error) alert(error.message);
+          else loadJobs();
+        }
+
+        if (noticeId && confirm("Delete this notice?")) {
+          const { error } = await supabaseClient
+            .from("notices")
+            .delete()
+            .eq("id", noticeId);
+          if (error) alert(error.message);
+          else loadNotices();
+        }
+      });
+
+      (async function init() {
+        if (await checkAdmin()) {
+          await Promise.all([loadJobs(), loadNotices()]);
+        }
+      })();
+    </script>
+  </body>
+</html>

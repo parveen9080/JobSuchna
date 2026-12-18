@@ -144,7 +144,7 @@ if (allJobsSearch && jobCategoryFilter) {
 
       const matchesCategory =
         selectedCategory === "all" ||
-        card.querySelector("a").href.includes("job=" + selectedCategory);
+        card.dataset.category === selectedCategory;
 
       card.style.display = matchesSearch && matchesCategory ? "" : "none";
     });
@@ -160,4 +160,171 @@ if (allJobsSearch && jobCategoryFilter) {
 
   allJobsSearch.addEventListener("input", filterAllJobs);
   jobCategoryFilter.addEventListener("change", filterAllJobs);
+}
+
+// =====================================
+// JOB SUCHNA - LOAD LATEST JOBS FROM SUPABASE
+// =====================================
+
+const latestJobsContainer = document.getElementById("latestJobsContainer");
+
+if (latestJobsContainer) {
+  async function loadLatestJobs() {
+    latestJobsContainer.innerHTML = "<p>Loading latest jobs...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("jobs")
+      .select("*")
+      .eq("status", "Active")
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (error) {
+      latestJobsContainer.innerHTML =
+        "<p>Unable to load jobs. Please try again later.</p>";
+      console.error("Jobs loading error:", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      latestJobsContainer.innerHTML =
+        "<p>No active jobs available right now.</p>";
+      return;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        }[char];
+      });
+    }
+
+    function safeURL(value) {
+      try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol)
+          ? escapeHTML(url.href)
+          : "";
+      } catch {
+        return "";
+      }
+    }
+
+    latestJobsContainer.innerHTML = data
+      .map(function (job) {
+        const notificationURL = safeURL(job.notification_url);
+        const applyURL = safeURL(job.apply_url);
+
+        return `
+          <div class="job-card">
+            <h3>${escapeHTML(job.title)}</h3>
+            <p><strong>Organization:</strong> ${escapeHTML(job.organization)}</p>
+            <p><strong>Qualification:</strong> ${escapeHTML(job.qualification)}</p>
+            <p><strong>Location:</strong> ${escapeHTML(job.location)}</p>
+            <p><strong>Last Date:</strong> ${escapeHTML(job.last_date || "As per notification")}</p>
+            ${
+              notificationURL
+                ? `<a href="${notificationURL}" target="_blank" rel="noopener noreferrer">Official Notification</a>`
+                : ""
+            }
+            ${
+              applyURL
+                ? `<a href="${applyURL}" target="_blank" rel="noopener noreferrer">Apply Online</a>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  loadLatestJobs();
+}
+// =====================================
+// JOB SUCHNA - LOAD ALL JOBS FROM SUPABASE
+// =====================================
+
+const allJobsContainer = document.getElementById("allJobsContainer");
+
+if (allJobsContainer) {
+  async function loadAllJobs() {
+    allJobsContainer.innerHTML = "<p>Loading government jobs...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("jobs")
+      .select("*")
+      .eq("status", "Active")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      allJobsContainer.innerHTML =
+        "<p>Unable to load jobs. Please try again later.</p>";
+      console.error("All jobs loading error:", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      allJobsContainer.innerHTML = "";
+      if (allJobsNoResults) {
+        allJobsNoResults.style.display = "block";
+      }
+      return;
+    }
+
+    function escapeJobText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        }[char];
+      });
+    }
+
+    allJobsContainer.innerHTML = data
+      .map(function (job) {
+        const category = String(job.category || "").toLowerCase();
+        let filterCategory = "";
+
+        if (category.includes("ssc")) filterCategory = "ssc";
+        else if (category.includes("railway")) filterCategory = "railway";
+        else if (category.includes("bank")) filterCategory = "banking";
+
+        return `
+          <div class="all-job-card" data-category="${filterCategory}">
+            <div class="job-card-content">
+              <span class="job-status">${escapeJobText(job.status)}</span>
+              <h3>${escapeJobText(job.title)}</h3>
+              <p class="job-organization">${escapeJobText(job.organization)}</p>
+              <div class="job-meta">
+                <p><strong>Qualification:</strong> ${escapeJobText(job.qualification || "As per notification")}</p>
+                <p><strong>Location:</strong> ${escapeJobText(job.location || "As per notification")}</p>
+                <p><strong>Last Date:</strong> ${escapeJobText(job.last_date || "As per notification")}</p>
+              </div>
+            </div>
+            <a href="${escapeJobText(job.notification_url || "#")}" target="_blank" rel="noopener noreferrer">
+              View Notification →
+            </a>
+          </div>
+        `;
+      })
+      .join("");
+
+    if (allJobsNoResults) {
+      allJobsNoResults.style.display = "none";
+    }
+
+    if (typeof filterAllJobs === "function") {
+      filterAllJobs();
+    }
+  }
+
+  loadAllJobs();
 }
