@@ -296,6 +296,7 @@
     <script>
       const ADMIN_ID = "bc0b9c84-878b-4807-aff0-157974658bcf";
       let editingJobId = null;
+      let editingNoticeId = null;
 
       function escapeHTML(value) {
         return String(value ?? "").replace(
@@ -409,20 +410,36 @@
             description: raw.description.trim() || null,
           };
 
-          message.textContent = "Publishing notice...";
+          message.textContent = editingNoticeId
+            ? "Updating notice..."
+            : "Publishing notice...";
 
-          const { error } = await supabaseClient.from("notices").insert(notice);
+          let result;
 
-          if (error) {
-            message.textContent = "Error: " + error.message;
+          if (editingNoticeId) {
+            result = await supabaseClient
+              .from("notices")
+              .update(notice)
+              .eq("id", editingNoticeId);
+          } else {
+            result = await supabaseClient.from("notices").insert(notice);
+          }
+
+          if (result.error) {
+            message.textContent = "Error: " + result.error.message;
             return;
           }
 
           this.reset();
-          message.textContent = "Notice published successfully!";
+          editingNoticeId = null;
+
+          document.querySelector("#noticeForm .submit-btn").textContent =
+            "Publish Notice";
+
+          message.textContent = "Notice saved successfully!";
+
           loadNotices();
         });
-
       async function loadJobs() {
         const list = document.getElementById("jobsList");
 
@@ -519,18 +536,70 @@
         <div class="record">
             <strong>${escapeHTML(notice.title)}</strong>
             <p>${escapeHTML(notice.organization)} · ${escapeHTML(notice.notice_type)}</p>
-            <button class="delete-btn" data-delete-notice="${notice.id}">Delete</button>
+            <button
+              class="edit-btn"
+               data-edit-notice="${notice.id}"
+            >
+               Edit
+           </button>
+
+            <button
+             class="delete-btn"
+             data-delete-notice="${notice.id}"
+            >
+           Delete
+         </button>
         </div>
     `,
               )
               .join("")
           : "No notices published yet.";
       }
+      async function editNotice(noticeId) {
+        const { data: notice, error } = await supabaseClient
+          .from("notices")
+          .select("*")
+          .eq("id", noticeId)
+          .single();
+
+        if (error) {
+          alert("Error loading notice: " + error.message);
+          return;
+        }
+
+        const form = document.getElementById("noticeForm");
+
+        form.elements["title"].value = notice.title || "";
+        form.elements["organization"].value = notice.organization || "";
+        form.elements["notice_type"].value = notice.notice_type || "";
+        form.elements["notice_date"].value = notice.notice_date || "";
+        form.elements["notice_url"].value = notice.notice_url || "";
+        form.elements["related_job_id"].value = notice.related_job_id ?? "";
+        form.elements["status"].value = notice.status || "Active";
+        form.elements["description"].value = notice.description || "";
+
+        editingNoticeId = notice.id;
+
+        document.querySelector("#noticeForm .submit-btn").textContent =
+          "Update Notice";
+
+        document.getElementById("noticeMessage").textContent =
+          "Editing notice: " + notice.title;
+
+        form.scrollIntoView({ behavior: "smooth" });
+      }
 
       document.addEventListener("click", async function (e) {
         const jobId = e.target.dataset.deleteJob;
         const noticeId = e.target.dataset.deleteNotice;
         const editButton = e.target.closest("[data-edit-job]");
+        const editNoticeButton = e.target.closest("[data-edit-notice]");
+
+        if (editNoticeButton) {
+          const noticeId = editNoticeButton.dataset.editNotice;
+          await editNotice(noticeId);
+          return;
+        }
 
         if (editButton) {
           const jobId = editButton.dataset.editJob;
