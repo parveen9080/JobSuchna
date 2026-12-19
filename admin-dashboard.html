@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -102,6 +103,7 @@
         cursor: pointer;
         margin-top: 10px;
       }
+
       .edit-btn {
         background: #2563eb;
         color: white;
@@ -120,18 +122,43 @@
       .message {
         margin-top: 12px;
         font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+
+      .import-btn {
+        background: #0f766e;
+        color: white;
+        border: 0;
+        padding: 12px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+
+      .import-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .import-note {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.5;
       }
 
       @media (max-width: 600px) {
         .form-grid {
           grid-template-columns: 1fr;
         }
+
         .full {
           grid-column: auto;
         }
+
         header {
           flex-wrap: wrap;
         }
+
         .panel {
           padding: 17px;
         }
@@ -146,6 +173,39 @@
     </header>
 
     <main>
+
+      <!-- Universal Job Importer -->
+      <section class="panel">
+        <h2>Universal Job Importer</h2>
+
+        <p class="import-note">
+          Paste a government recruitment webpage URL below.
+          The importer will extract available job details for admin review.
+        </p>
+
+        <input
+          type="url"
+          id="importJobUrl"
+          placeholder="Paste recruitment website URL"
+        />
+
+        <button
+          type="button"
+          class="import-btn"
+          id="fetchJobBtn"
+        >
+          Fetch Job Details
+        </button>
+
+        <p class="message" id="importMessage"></p>
+
+        <p class="import-note">
+          Important: Imported details will not be published automatically.
+          Please verify all information before publishing.
+        </p>
+      </section>
+
+      <!-- Add New Job -->
       <section class="panel">
         <h2>Add New Government Job</h2>
 
@@ -164,6 +224,8 @@
               <option>SSC</option>
               <option>UPSC</option>
               <option>Defence</option>
+              <option>Police</option>
+              <option>Teaching</option>
               <option>Other</option>
             </select>
 
@@ -217,11 +279,15 @@
             ></textarea>
           </div>
 
-          <button class="submit-btn" type="submit">Publish Job</button>
+          <button class="submit-btn" type="submit">
+            Publish Job
+          </button>
+
           <p class="message" id="jobMessage"></p>
         </form>
       </section>
 
+      <!-- Add Important Notice -->
       <section class="panel">
         <h2>Add Important Notice</h2>
 
@@ -274,20 +340,26 @@
             ></textarea>
           </div>
 
-          <button class="submit-btn" type="submit">Publish Notice</button>
+          <button class="submit-btn" type="submit">
+            Publish Notice
+          </button>
+
           <p class="message" id="noticeMessage"></p>
         </form>
       </section>
 
+      <!-- Published Jobs -->
       <section class="panel">
         <h2>Published Jobs</h2>
         <div id="jobsList">Loading jobs...</div>
       </section>
 
+      <!-- Published Notices -->
       <section class="panel">
         <h2>Published Notices</h2>
         <div id="noticesList">Loading notices...</div>
       </section>
+
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -295,6 +367,9 @@
 
     <script>
       const ADMIN_ID = "bc0b9c84-878b-4807-aff0-157974658bcf";
+
+      const API_BASE_URL = "http://127.0.0.1:8000";
+
       let editingJobId = null;
       let editingNoticeId = null;
 
@@ -335,6 +410,131 @@
         return Object.fromEntries(new FormData(form).entries());
       }
 
+      // Universal Job Importer
+      document
+        .getElementById("fetchJobBtn")
+        .addEventListener("click", async function () {
+          const urlInput = document.getElementById("importJobUrl");
+          const message = document.getElementById("importMessage");
+          const button = this;
+
+          const url = urlInput.value.trim();
+
+          if (!url) {
+            message.textContent = "Please enter a recruitment URL.";
+            return;
+          }
+
+          try {
+            new URL(url);
+          } catch {
+            message.textContent = "Please enter a valid URL.";
+            return;
+          }
+
+          button.disabled = true;
+          button.textContent = "Fetching...";
+          message.textContent = "Extracting job details. Please wait...";
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/extract`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+              },
+              body: JSON.stringify({ url }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              throw new Error(
+                result.detail || "Unable to extract job details."
+              );
+            }
+
+            if (!result.success || !result.details) {
+              throw new Error("No job details were returned.");
+            }
+
+            const details = result.details;
+            const form = document.getElementById("jobForm");
+
+            function fillField(name, value) {
+              if (value !== null && value !== undefined && value !== "") {
+                form.elements[name].value = value;
+              }
+            }
+
+            fillField("title", details.title);
+            fillField("organization", details.organization);
+
+            const categorySelect = form.elements["category"];
+            const extractedCategory = String(
+              details.category || ""
+            ).trim().toLowerCase();
+
+            const categoryOption = Array.from(
+              categorySelect.options
+            ).find(
+              option =>
+                option.value.toLowerCase() === extractedCategory ||
+                option.textContent.trim().toLowerCase() === extractedCategory
+            );
+
+            if (categoryOption) {
+              categorySelect.value = categoryOption.value;
+            } else if (extractedCategory) {
+              categorySelect.value = "Other";
+            }
+
+            fillField("location", details.location);
+            fillField("qualification", details.qualification);
+
+            if (details.vacancies) {
+              const vacancyValue = String(details.vacancies).replace(
+                /,/g,
+                ""
+              );
+
+              if (/^\d+$/.test(vacancyValue)) {
+                fillField("vacancies", vacancyValue);
+              }
+            }
+
+            if (
+              details.last_date &&
+              /^\d{4}-\d{2}-\d{2}$/.test(details.last_date)
+            ) {
+              fillField("last_date", details.last_date);
+            }
+
+            fillField("notification_url", details.notification_url);
+            fillField("apply_url", details.apply_url);
+            fillField("official_url", details.official_url);
+            fillField("description", details.description);
+
+            document.getElementById("jobMessage").textContent =
+              "Imported details loaded. Please verify before publishing.";
+
+            form.scrollIntoView({ behavior: "smooth" });
+
+            message.textContent =
+              "Details extracted successfully. Admin review required.";
+
+          } catch (error) {
+            console.error("Job import error:", error);
+
+            message.textContent =
+              "Import failed: " + error.message;
+          } finally {
+            button.disabled = false;
+            button.textContent = "Fetch Job Details";
+          }
+        });
+
+      // Add / Update Job
       document
         .getElementById("jobForm")
         .addEventListener("submit", async function (e) {
@@ -389,6 +589,7 @@
           loadJobs();
         });
 
+      // Add / Update Notice
       document
         .getElementById("noticeForm")
         .addEventListener("submit", async function (e) {
@@ -440,6 +641,8 @@
 
           loadNotices();
         });
+
+      // Load Jobs
       async function loadJobs() {
         const list = document.getElementById("jobsList");
 
@@ -480,6 +683,8 @@
               .join("")
           : "No jobs published yet.";
       }
+
+      // Edit Job
       async function editJob(jobId) {
         const { data: job, error } = await supabaseClient
           .from("jobs")
@@ -517,8 +722,11 @@
 
         form.scrollIntoView({ behavior: "smooth" });
       }
+
+      // Load Notices
       async function loadNotices() {
         const list = document.getElementById("noticesList");
+
         const { data, error } = await supabaseClient
           .from("notices")
           .select("*")
@@ -534,27 +742,30 @@
               .map(
                 (notice) => `
         <div class="record">
-            <strong>${escapeHTML(notice.title)}</strong>
-            <p>${escapeHTML(notice.organization)} · ${escapeHTML(notice.notice_type)}</p>
-            <button
-              class="edit-btn"
-               data-edit-notice="${notice.id}"
-            >
-               Edit
-           </button>
+          <strong>${escapeHTML(notice.title)}</strong>
+          <p>${escapeHTML(notice.organization)} · ${escapeHTML(notice.notice_type)}</p>
 
-            <button
-             class="delete-btn"
-             data-delete-notice="${notice.id}"
-            >
-           Delete
-         </button>
+          <button
+            class="edit-btn"
+            data-edit-notice="${notice.id}"
+          >
+            Edit
+          </button>
+
+          <button
+            class="delete-btn"
+            data-delete-notice="${notice.id}"
+          >
+            Delete
+          </button>
         </div>
-    `,
+      `,
               )
               .join("")
           : "No notices published yet.";
       }
+
+      // Edit Notice
       async function editNotice(noticeId) {
         const { data: notice, error } = await supabaseClient
           .from("notices")
@@ -589,21 +800,23 @@
         form.scrollIntoView({ behavior: "smooth" });
       }
 
+      // Edit / Delete buttons
       document.addEventListener("click", async function (e) {
-        const jobId = e.target.dataset.deleteJob;
-        const noticeId = e.target.dataset.deleteNotice;
-        const editButton = e.target.closest("[data-edit-job]");
-        const editNoticeButton = e.target.closest("[data-edit-notice]");
+        const target = e.target;
+
+        const jobId = target.dataset.deleteJob;
+        const noticeId = target.dataset.deleteNotice;
+
+        const editButton = target.closest("[data-edit-job]");
+        const editNoticeButton = target.closest("[data-edit-notice]");
 
         if (editNoticeButton) {
-          const noticeId = editNoticeButton.dataset.editNotice;
-          await editNotice(noticeId);
+          await editNotice(editNoticeButton.dataset.editNotice);
           return;
         }
 
         if (editButton) {
-          const jobId = editButton.dataset.editJob;
-          await editJob(jobId);
+          await editJob(editButton.dataset.editJob);
           return;
         }
 
@@ -612,6 +825,7 @@
             .from("jobs")
             .delete()
             .eq("id", jobId);
+
           if (error) alert(error.message);
           else loadJobs();
         }
@@ -621,11 +835,13 @@
             .from("notices")
             .delete()
             .eq("id", noticeId);
+
           if (error) alert(error.message);
           else loadNotices();
         }
       });
 
+      // Initialize Dashboard
       (async function init() {
         if (await checkAdmin()) {
           await Promise.all([loadJobs(), loadNotices()]);

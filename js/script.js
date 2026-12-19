@@ -295,6 +295,16 @@ if (jobCategoryFilter) {
   jobCategoryFilter.addEventListener("change", filterAllJobs);
 }
 
+if (jobCategoryFilter) {
+  const params = new URLSearchParams(window.location.search);
+  const categoryFromURL = params.get("category");
+
+  if (categoryFromURL) {
+    jobCategoryFilter.value = categoryFromURL;
+    filterAllJobs();
+  }
+}
+
 /* =====================================
    JOB SUCHNA - LOAD LATEST JOBS
 ===================================== */
@@ -465,6 +475,208 @@ if (latestNoticesContainer) {
   });
 }
 
+// Load Latest Results
+const latestResultsContainer = document.getElementById(
+  "latestResultsContainer",
+);
+
+if (latestResultsContainer) {
+  async function loadLatestResults() {
+    latestResultsContainer.innerHTML = "<p>Loading latest results...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("notices")
+      .select("*")
+      .eq("status", "Active")
+      .eq("notice_type", "Result")
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (error) {
+      latestResultsContainer.innerHTML = "<p>Unable to load results.</p>";
+
+      console.error("Results loading error:", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      latestResultsContainer.innerHTML =
+        "<p>No latest results available right now.</p>";
+      return;
+    }
+
+    latestResultsContainer.innerHTML = data
+      .map(function (result) {
+        const noticeURL = safeURL(result.notice_url);
+
+        return `
+          <div class="job-card">
+            <h3>${escapeHTML(result.title)}</h3>
+
+            <p>
+              <strong>Organization:</strong>
+              ${escapeHTML(result.organization || "Not specified")}
+            </p>
+
+            <p>
+              <strong>Date:</strong>
+              ${escapeHTML(result.notice_date || "Not specified")}
+            </p>
+
+            ${
+              noticeURL
+                ? `<a href="${escapeHTML(noticeURL)}" target="_blank" rel="noopener noreferrer">View Result →</a>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  loadLatestResults().catch(function (error) {
+    console.error("Latest results error:", error);
+
+    latestResultsContainer.innerHTML = "<p>Unable to load results.</p>";
+  });
+}
+
+// Load Latest Admit Cards
+const latestAdmitCardsContainer = document.getElementById(
+  "latestAdmitCardsContainer",
+);
+
+if (latestAdmitCardsContainer) {
+  async function loadLatestAdmitCards() {
+    latestAdmitCardsContainer.innerHTML =
+      "<p>Loading latest admit cards...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("notices")
+      .select("*")
+      .eq("status", "Active")
+      .eq("notice_type", "Admit Card")
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (error) {
+      latestAdmitCardsContainer.innerHTML =
+        "<p>Unable to load admit cards.</p>";
+
+      console.error("Admit Cards loading error:", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      latestAdmitCardsContainer.innerHTML =
+        "<p>No latest admit cards available right now.</p>";
+      return;
+    }
+
+    latestAdmitCardsContainer.innerHTML = data
+      .map(function (notice) {
+        const noticeURL = safeURL(notice.notice_url);
+
+        return `
+          <div class="job-card">
+            <h3>${escapeHTML(notice.title)}</h3>
+
+            <p>
+              <strong>Organization:</strong>
+              ${escapeHTML(notice.organization || "Not specified")}
+            </p>
+
+            <p>
+              <strong>Date:</strong>
+              ${escapeHTML(notice.notice_date || "Not specified")}
+            </p>
+
+            ${
+              noticeURL
+                ? `<a href="${escapeHTML(noticeURL)}" target="_blank" rel="noopener noreferrer">Download Admit Card →</a>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  loadLatestAdmitCards().catch(function (error) {
+    console.error("Latest Admit Cards error:", error);
+
+    latestAdmitCardsContainer.innerHTML = "<p>Unable to load admit cards.</p>";
+  });
+}
+
+// Load Latest Answer Keys
+const latestAnswerKeysContainer = document.getElementById(
+  "latestAnswerKeysContainer",
+);
+
+if (latestAnswerKeysContainer) {
+  async function loadLatestAnswerKeys() {
+    latestAnswerKeysContainer.innerHTML =
+      "<p>Loading latest answer keys...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("notices")
+      .select("*")
+      .eq("status", "Active")
+      .eq("notice_type", "Answer Key")
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (error) {
+      latestAnswerKeysContainer.innerHTML =
+        "<p>Unable to load answer keys.</p>";
+
+      console.error("Answer Keys loading error:", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      latestAnswerKeysContainer.innerHTML =
+        "<p>No latest answer keys available right now.</p>";
+      return;
+    }
+
+    latestAnswerKeysContainer.innerHTML = data
+      .map(function (notice) {
+        const noticeURL = safeURL(notice.notice_url);
+
+        return `
+          <div class="job-card">
+            <h3>${escapeHTML(notice.title)}</h3>
+
+            <p>
+              <strong>Organization:</strong>
+              ${escapeHTML(notice.organization || "Not specified")}
+            </p>
+
+            <p>
+              <strong>Date:</strong>
+              ${escapeHTML(notice.notice_date || "Not specified")}
+            </p>
+
+            ${
+              noticeURL
+                ? `<a href="${escapeHTML(noticeURL)}" target="_blank" rel="noopener noreferrer">View Answer Key →</a>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  loadLatestAnswerKeys().catch(function (error) {
+    console.error("Latest Answer Keys error:", error);
+
+    latestAnswerKeysContainer.innerHTML = "<p>Unable to load answer keys.</p>";
+  });
+}
+
 /* =====================================
    JOB SUCHNA - LOAD ALL JOBS
 ===================================== */
@@ -511,6 +723,12 @@ if (allJobsContainer) {
           filterCategory = "railway";
         } else if (category.includes("bank")) {
           filterCategory = "banking";
+        } else if (category.includes("police")) {
+          filterCategory = "police";
+        } else if (category.includes("defence")) {
+          filterCategory = "defence";
+        } else if (category.includes("teaching")) {
+          filterCategory = "teaching";
         }
 
         const notificationURL = safeURL(job.notification_url);
