@@ -1,9 +1,3 @@
-/* =====================================
-   JOB SUCHNA - DYNAMIC JOB DETAILS
-===================================== */
-
-if (document.querySelector(".job-detail-hero")) {
-
 // =====================================
 // JOB SUCHNA - IMPROVED JOB SEARCH
 // =====================================
