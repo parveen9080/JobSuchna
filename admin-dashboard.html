@@ -102,6 +102,20 @@
         cursor: pointer;
         margin-top: 10px;
       }
+      .edit-btn {
+        background: #2563eb;
+        color: white;
+        border: 0;
+        padding: 8px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        margin-right: 8px;
+      }
+
+      .edit-btn:hover {
+        background: #1d4ed8;
+      }
 
       .message {
         margin-top: 12px;
@@ -281,6 +295,7 @@
 
     <script>
       const ADMIN_ID = "bc0b9c84-878b-4807-aff0-157974658bcf";
+      let editingJobId = null;
 
       function escapeHTML(value) {
         return String(value ?? "").replace(
@@ -342,17 +357,34 @@
             description: raw.description.trim() || null,
           };
 
-          message.textContent = "Publishing job...";
+          message.textContent = editingJobId
+            ? "Updating job..."
+            : "Publishing job...";
 
-          const { error } = await supabaseClient.from("jobs").insert(job);
+          let result;
 
-          if (error) {
-            message.textContent = "Error: " + error.message;
+          if (editingJobId) {
+            result = await supabaseClient
+              .from("jobs")
+              .update(job)
+              .eq("id", editingJobId);
+          } else {
+            result = await supabaseClient.from("jobs").insert(job);
+          }
+
+          if (result.error) {
+            message.textContent = "Error: " + result.error.message;
             return;
           }
 
           this.reset();
-          message.textContent = "Job published successfully!";
+          editingJobId = null;
+
+          document.querySelector("#jobForm .submit-btn").textContent =
+            "Publish Job";
+
+          message.textContent = "Job saved successfully!";
+
           loadJobs();
         });
 
@@ -393,6 +425,7 @@
 
       async function loadJobs() {
         const list = document.getElementById("jobsList");
+
         const { data, error } = await supabaseClient
           .from("jobs")
           .select("*")
@@ -408,16 +441,65 @@
               .map(
                 (job) => `
         <div class="record">
-            <strong>${escapeHTML(job.title)}</strong>
-            <p>${escapeHTML(job.organization)} · ${escapeHTML(job.status)}</p>
-            <button class="delete-btn" data-delete-job="${job.id}">Delete</button>
+          <strong>${escapeHTML(job.title)}</strong>
+          <p>${escapeHTML(job.organization)} · ${escapeHTML(job.status)}</p>
+
+          <button
+            class="edit-btn"
+            data-edit-job="${job.id}"
+          >
+            Edit
+          </button>
+
+          <button
+            class="delete-btn"
+            data-delete-job="${job.id}"
+          >
+            Delete
+          </button>
         </div>
-    `,
+      `,
               )
               .join("")
           : "No jobs published yet.";
       }
+      async function editJob(jobId) {
+        const { data: job, error } = await supabaseClient
+          .from("jobs")
+          .select("*")
+          .eq("id", jobId)
+          .single();
 
+        if (error) {
+          alert("Error loading job: " + error.message);
+          return;
+        }
+
+        const form = document.getElementById("jobForm");
+
+        form.elements["title"].value = job.title || "";
+        form.elements["organization"].value = job.organization || "";
+        form.elements["category"].value = job.category || "";
+        form.elements["location"].value = job.location || "";
+        form.elements["qualification"].value = job.qualification || "";
+        form.elements["vacancies"].value = job.vacancies ?? "";
+        form.elements["last_date"].value = job.last_date || "";
+        form.elements["status"].value = job.status || "Active";
+        form.elements["notification_url"].value = job.notification_url || "";
+        form.elements["apply_url"].value = job.apply_url || "";
+        form.elements["official_url"].value = job.official_url || "";
+        form.elements["description"].value = job.description || "";
+
+        editingJobId = job.id;
+
+        document.querySelector("#jobForm .submit-btn").textContent =
+          "Update Job";
+
+        document.getElementById("jobMessage").textContent =
+          "Editing job: " + job.title;
+
+        form.scrollIntoView({ behavior: "smooth" });
+      }
       async function loadNotices() {
         const list = document.getElementById("noticesList");
         const { data, error } = await supabaseClient
@@ -448,6 +530,13 @@
       document.addEventListener("click", async function (e) {
         const jobId = e.target.dataset.deleteJob;
         const noticeId = e.target.dataset.deleteNotice;
+        const editButton = e.target.closest("[data-edit-job]");
+
+        if (editButton) {
+          const jobId = editButton.dataset.editJob;
+          await editJob(jobId);
+          return;
+        }
 
         if (jobId && confirm("Delete this job?")) {
           const { error } = await supabaseClient
