@@ -1,74 +1,8 @@
-const jobs = {
-  ssc: {
-    title: "SSC Recruitment",
-    organization: "Staff Selection Commission",
-    category: "SSC Jobs",
-  },
+/* =====================================
+   JOB SUCHNA - DYNAMIC JOB DETAILS
+===================================== */
 
-  railway: {
-    title: "Railway Recruitment",
-    organization: "Railway Recruitment Board",
-    category: "Railway Jobs",
-  },
-
-  banking: {
-    title: "Banking Recruitment",
-    organization: "Banking Recruitment",
-    category: "Banking Jobs",
-  },
-};
-
-// Read job type from URL
-const params = new URLSearchParams(window.location.search);
-const jobType = params.get("job") || "ssc";
-
-// Select job information
-const job = jobs[jobType] || jobs.ssc;
-
-// Update page title
-document.title = job.title + " | JobSuchna";
-
-// Update hero section
-const heroTitle = document.querySelector(".job-detail-hero h1");
-const heroOrganization = document.querySelector(".job-detail-hero > p");
-
-if (heroTitle) {
-  heroTitle.textContent = job.title;
-}
-
-if (heroOrganization) {
-  heroOrganization.textContent = job.organization;
-}
-
-// Update overview section
-const overview = document.querySelector(".overview-grid");
-
-if (overview) {
-  const items = overview.querySelectorAll("div");
-
-  if (items[0]) {
-    items[0].querySelector("strong").textContent = job.organization;
-  }
-
-  if (items[5]) {
-    items[5].querySelector("strong").textContent = job.category;
-  }
-}
-
-// Update sidebar
-const sidebar = document.querySelector(".job-detail-sidebar");
-
-if (sidebar) {
-  const paragraphs = sidebar.querySelectorAll(".sidebar-box:nth-child(2) p");
-
-  if (paragraphs[0]) {
-    paragraphs[0].textContent = "Organization: " + job.organization;
-  }
-
-  if (paragraphs[2]) {
-    paragraphs[2].textContent = "Category: " + job.category;
-  }
-}
+if (document.querySelector(".job-detail-hero")) {
 
 // =====================================
 // JOB SUCHNA - IMPROVED JOB SEARCH
@@ -219,6 +153,7 @@ if (latestJobsContainer) {
       .map(function (job) {
         const notificationURL = safeURL(job.notification_url);
         const applyURL = safeURL(job.apply_url);
+        const detailsURL = `job-details.html?id=${encodeURIComponent(job.id)}`;
 
         return `
           <div class="job-card">
@@ -237,6 +172,7 @@ if (latestJobsContainer) {
                 ? `<a href="${applyURL}" target="_blank" rel="noopener noreferrer">Apply Online</a>`
                 : ""
             }
+            <a href="${detailsURL}">View Details →</a>
           </div>
         `;
       })
