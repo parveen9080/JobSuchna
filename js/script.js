@@ -387,6 +387,85 @@ if (latestJobsContainer) {
 }
 
 /* =====================================
+   JOB SUCHNA - LOAD LATEST NOTICES
+===================================== */
+
+const latestNoticesContainer = document.getElementById(
+  "latestNoticesContainer",
+);
+
+if (latestNoticesContainer) {
+  async function loadLatestNotices() {
+    latestNoticesContainer.innerHTML = "<p>Loading latest notices...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("notices")
+      .select("*")
+      .eq("status", "Active")
+      .order("created_at", { ascending: false })
+      .limit(3);
+
+    if (error) {
+      latestNoticesContainer.innerHTML =
+        "<p>Unable to load notices. Please try again later.</p>";
+
+      console.error("Notices loading error:", error);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      latestNoticesContainer.innerHTML =
+        "<p>No active notices available right now.</p>";
+      return;
+    }
+
+    latestNoticesContainer.innerHTML = data
+      .map(function (notice) {
+        const noticeURL = safeURL(notice.notice_url);
+
+        return `
+          <div class="job-card">
+            <h3>${escapeHTML(notice.title)}</h3>
+
+            <p>
+              <strong>Organization:</strong>
+              ${escapeHTML(notice.organization || "Not specified")}
+            </p>
+
+            <p>
+              <strong>Notice Type:</strong>
+              ${escapeHTML(notice.notice_type || "General")}
+            </p>
+
+            <p>
+              <strong>Notice Date:</strong>
+              ${escapeHTML(notice.notice_date || "Not specified")}
+            </p>
+
+            <p>
+              ${escapeHTML(notice.description || "")}
+            </p>
+
+            ${
+              noticeURL
+                ? `<a href="${escapeHTML(noticeURL)}" target="_blank" rel="noopener noreferrer">View Official Notice →</a>`
+                : ""
+            }
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  loadLatestNotices().catch(function (error) {
+    console.error("Latest notices error:", error);
+
+    latestNoticesContainer.innerHTML =
+      "<p>Unable to load notices. Please try again later.</p>";
+  });
+}
+
+/* =====================================
    JOB SUCHNA - LOAD ALL JOBS
 ===================================== */
 
