@@ -464,15 +464,18 @@
               .trim()
               .toLowerCase();
 
+            const normalizedCategory =
+              extractedCategory === "bank" ? "banking" : extractedCategory;
+
             const categoryOption = Array.from(categorySelect.options).find(
               (option) =>
-                option.value.toLowerCase() === extractedCategory ||
-                option.textContent.trim().toLowerCase() === extractedCategory,
+                option.value.toLowerCase() === normalizedCategory ||
+                option.textContent.trim().toLowerCase() === normalizedCategory,
             );
 
             if (categoryOption) {
               categorySelect.value = categoryOption.value;
-            } else if (extractedCategory) {
+            } else if (normalizedCategory) {
               categorySelect.value = "Other";
             }
 
