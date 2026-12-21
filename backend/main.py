@@ -1,22 +1,18 @@
-
+import ipaddress
+import json
 import os
 import re
-import json
 import socket
-import ipaddress
-
 from datetime import datetime
-from urllib.parse import urlparse, urljoin
+from urllib.parse import urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
-from openai import AsyncOpenAI
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from openai import AsyncOpenAI
 from pydantic import BaseModel, HttpUrl
-
 
 # --------------------------------------------------
 # ENVIRONMENT
@@ -28,9 +24,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 # AI is OFF by default to prevent paid API calls.
-OPENAI_AI_ENABLED = (
-    os.getenv("OPENAI_AI_ENABLED", "false").lower() == "true"
-)
+OPENAI_AI_ENABLED = os.getenv("OPENAI_AI_ENABLED", "false").lower() == "true"
 
 openai_client = (
     AsyncOpenAI(api_key=OPENAI_API_KEY)
@@ -50,11 +44,11 @@ app.add_middleware(
     allow_origins=[
         "https://jobsuchna.onrender.com",
         "http://127.0.0.1:5500",
-        "http://localhost:5500"
+        "http://localhost:5500",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"]
+    allow_headers=["Content-Type"],
 )
 
 
@@ -66,6 +60,7 @@ class ImportRequest(BaseModel):
 # TEXT CLEANING
 # --------------------------------------------------
 
+
 def clean_text(value):
     value = re.sub(r"\s+", " ", value or "")
     return value.strip()
@@ -74,6 +69,7 @@ def clean_text(value):
 # --------------------------------------------------
 # NORMAL EXTRACTION
 # --------------------------------------------------
+
 
 def extract_job_details(title, page_text, links, source_url):
 
@@ -84,9 +80,7 @@ def extract_job_details(title, page_text, links, source_url):
         return match.group(1).strip(" .|") if match else ""
 
     # JOB TITLE
-    job_title = find_value(
-        r"Name of Post:\s*(.+?)(?:\s*\||$)"
-    )
+    job_title = find_value(r"Name of Post:\s*(.+?)(?:\s*\||$)")
 
     if not job_title:
         job_title = title.split(" – ")[0].strip()
@@ -125,34 +119,37 @@ def extract_job_details(title, page_text, links, source_url):
     # CATEGORY
     category = ""
 
-    category_keywords = {
-        "Railway": r"railway|rrc|rrb",
-        "Police": r"police|constable",
-        "Bank": r"bank|banking",
-        "Teaching": r"teacher|teaching|school|lecturer",
-        "Defence": r"army|navy|air force|defence",
-        "Engineering": r"engineering|engineer",
-        "Medical": r"medical|nursing|hospital"
-    }
+    # Identify recruitment organization from title and introduction.
+    intro_text = title + " " + text[:600]
+
+    if re.search(
+        r"\bSSC\b|Staff Selection Commission", intro_text, re.IGNORECASE
+    ) or re.search(
+        r"\bUPSC\b|Union Public Service Commission", intro_text, re.IGNORECASE
+    ):
+        category = "Other"
+
+    else:
+        category_keywords = {
+            "Railway": r"\brailway\b|\bRRB\b|\bRRC\b",
+            "Police": r"\bpolice\b|\bconstable\b",
+            "Bank": r"\bbank\b|\bbanking\b",
+            "Teaching": r"\bteacher\b|\bteaching\b|\bschool\b|\blecturer\b",
+            "Defence": r"\barmy\b|\bnavy\b|\bair force\b|\bdefence\b",
+            "Engineering": r"\bengineering\b|\bengineer\b",
+            "Medical": r"\bmedical\b|\bnursing\b|\bhospital\b",
+        }
 
     for name, pattern in category_keywords.items():
-        if re.search(
-            pattern,
-            title + " " + text[:2500],
-            re.IGNORECASE
-        ):
+        if re.search(pattern, title + " " + text[:600], re.IGNORECASE):
             category = name
             break
 
     # VACANCIES
-    vacancies = find_value(
-        r"(?:No of Posts|Total Posts?)\s*[:\-]?\s*([\d,]+)"
-    )
+    vacancies = find_value(r"(?:No of Posts|Total Posts?)\s*[:\-]?\s*([\d,]+)")
 
     if not vacancies:
-        vacancies = find_value(
-            r"Total\s*:\s*([\d,]+)\s*Posts?"
-        )
+        vacancies = find_value(r"Total\s*:\s*([\d,]+)\s*Posts?")
 
     # QUALIFICATION
     qualification = find_value(
@@ -174,17 +171,11 @@ def extract_job_details(title, page_text, links, source_url):
     )
 
     if last_date:
-        for date_format in (
-            "%d %B %Y",
-            "%d %b %Y",
-            "%d-%m-%Y",
-            "%d/%m/%Y"
-        ):
+        for date_format in ("%d %B %Y", "%d %b %Y", "%d-%m-%Y", "%d/%m/%Y"):
             try:
-                last_date = datetime.strptime(
-                    last_date.strip(),
-                    date_format
-                ).strftime("%Y-%m-%d")
+                last_date = datetime.strptime(last_date.strip(), date_format).strftime(
+                    "%Y-%m-%d"
+                )
                 break
             except ValueError:
                 continue
@@ -197,11 +188,7 @@ def extract_job_details(title, page_text, links, source_url):
     source_domain = urlparse(source_url).netloc.lower()
 
     for link in links:
-
-        link_url = urljoin(
-            source_url,
-            link.get("url", "")
-        ).strip()
+        link_url = urljoin(source_url, link.get("url", "")).strip()
 
         link_text = link.get("text", "").strip().lower()
 
@@ -212,35 +199,23 @@ def extract_job_details(title, page_text, links, source_url):
         link_domain = parsed_link.netloc.lower()
 
         # Ignore unrelated FreeJobAlert article links
-        if (
-            "freejobalert.com" in link_domain
-            and "/articles/" in parsed_link.path
-        ):
+        if "freejobalert.com" in link_domain and "/articles/" in parsed_link.path:
             continue
 
         if "official website" in link_text:
             official_url = link_url
 
-        elif (
-            "apply online" in link_text
-            and link_domain != source_domain
-        ):
+        elif "apply online" in link_text and link_domain != source_domain:
             apply_url = link_url
 
         elif (
             "notification" in link_text
             and link_domain != source_domain
-            and parsed_link.path.lower().endswith(
-                (".pdf", ".doc", ".docx")
-            )
+            and parsed_link.path.lower().endswith((".pdf", ".doc", ".docx"))
         ):
             notification_url = link_url
 
-    if (
-        apply_url
-        and official_url
-        and apply_url.rstrip("/") == official_url.rstrip("/")
-    ):
+    if apply_url and official_url and apply_url.rstrip("/") == official_url.rstrip("/"):
         apply_url = ""
 
     return {
@@ -254,13 +229,14 @@ def extract_job_details(title, page_text, links, source_url):
         "notification_url": notification_url,
         "apply_url": apply_url,
         "official_url": official_url,
-        "description": text[:5000]
+        "description": text[:5000],
     }
 
 
 # --------------------------------------------------
 # OPENAI AI FALLBACK
 # --------------------------------------------------
+
 
 async def improve_with_ai(details, page_text):
 
@@ -274,13 +250,10 @@ async def improve_with_ai(details, page_text):
         "location",
         "qualification",
         "vacancies",
-        "last_date"
+        "last_date",
     ]
 
-    missing_fields = [
-        field for field in fields_to_check
-        if not details.get(field)
-    ]
+    missing_fields = [field for field in fields_to_check if not details.get(field)]
 
     if not missing_fields:
         return details, [], False
@@ -321,7 +294,6 @@ Webpage text:
 """
 
     try:
-
         response = await openai_client.responses.create(
             model=OPENAI_MODEL,
             input=[
@@ -330,19 +302,12 @@ Webpage text:
                     "content": (
                         "Extract recruitment information accurately. "
                         "Never invent facts. Return JSON only."
-                    )
+                    ),
                 },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
+                {"role": "user", "content": prompt},
             ],
-            text={
-                "format": {
-                    "type": "json_object"
-                }
-            },
-            max_output_tokens=1200
+            text={"format": {"type": "json_object"}},
+            max_output_tokens=1200,
         )
 
         ai_data = json.loads(response.output_text)
@@ -357,11 +322,10 @@ Webpage text:
             "Defence",
             "Engineering",
             "Medical",
-            "Other"
+            "Other",
         }
 
         for field in missing_fields:
-
             value = ai_data.get(field, "")
 
             if not isinstance(value, str):
@@ -372,26 +336,18 @@ Webpage text:
             if not value or len(value) > 2000:
                 continue
 
-            if (
-                field == "category"
-                and value not in allowed_categories
-            ):
+            if field == "category" and value not in allowed_categories:
                 continue
 
             if field == "vacancies":
-
                 if not re.fullmatch(r"[\d,]+", value):
                     continue
 
                 value = value.replace(",", "")
 
             if field == "last_date":
-
                 try:
-                    value = datetime.strptime(
-                        value,
-                        "%Y-%m-%d"
-                    ).strftime("%Y-%m-%d")
+                    value = datetime.strptime(value, "%Y-%m-%d").strftime("%Y-%m-%d")
 
                 except ValueError:
                     continue
@@ -404,11 +360,7 @@ Webpage text:
         return details, filled_fields, True
 
     except Exception as error:
-
-        print(
-            "OpenAI fallback unavailable:",
-            type(error).__name__
-        )
+        print("OpenAI fallback unavailable:", type(error).__name__)
 
         return details, [], False
 
@@ -417,37 +369,27 @@ Webpage text:
 # URL SECURITY
 # --------------------------------------------------
 
+
 def validate_url(url):
 
     parsed = urlparse(str(url))
 
     if parsed.scheme not in ("http", "https"):
-        raise ValueError(
-            "Only HTTP and HTTPS URLs are allowed."
-        )
+        raise ValueError("Only HTTP and HTTPS URLs are allowed.")
 
     if not parsed.hostname:
         raise ValueError("Invalid website URL.")
 
     if parsed.username or parsed.password:
-        raise ValueError(
-            "URLs containing credentials are not allowed."
-        )
+        raise ValueError("URLs containing credentials are not allowed.")
 
-    addresses = socket.getaddrinfo(
-        parsed.hostname,
-        None,
-        type=socket.SOCK_STREAM
-    )
+    addresses = socket.getaddrinfo(parsed.hostname, None, type=socket.SOCK_STREAM)
 
     for address in addresses:
-
         ip = ipaddress.ip_address(address[4][0])
 
         if not ip.is_global:
-            raise ValueError(
-                "Private or restricted addresses are not allowed."
-            )
+            raise ValueError("Private or restricted addresses are not allowed.")
 
     return str(url)
 
@@ -456,13 +398,11 @@ def validate_url(url):
 # BASIC ROUTES
 # --------------------------------------------------
 
+
 @app.get("/")
 def home():
 
-    return {
-        "message": "JobSuchna Importer API is running",
-        "version": "1.2.0"
-    }
+    return {"message": "JobSuchna Importer API is running", "version": "1.2.0"}
 
 
 @app.get("/health")
@@ -471,7 +411,7 @@ def health():
     return {
         "status": "healthy",
         "project": "JobSuchna",
-        "ai_enabled": bool(openai_client)
+        "ai_enabled": bool(openai_client),
     }
 
 
@@ -479,83 +419,49 @@ def health():
 # JOB EXTRACTION API
 # --------------------------------------------------
 
+
 @app.post("/extract")
 async def extract_job(request: ImportRequest):
 
     try:
-
         url = validate_url(request.url)
 
         async with httpx.AsyncClient(
-            timeout=20,
-            follow_redirects=False,
-            trust_env=False
+            timeout=20, follow_redirects=False, trust_env=False
         ) as client:
-
             response = await client.get(
-                url,
-                headers={
-                    "User-Agent": "Mozilla/5.0 JobSuchnaBot/1.0"
-                }
+                url, headers={"User-Agent": "Mozilla/5.0 JobSuchnaBot/1.0"}
             )
 
         if response.status_code in (301, 302, 303, 307, 308):
-
             raise HTTPException(
                 status_code=400,
-                detail=(
-                    "Website redirected. "
-                    "Please provide its final URL."
-                )
+                detail=("Website redirected. Please provide its final URL."),
             )
 
         response.raise_for_status()
 
-        content_type = response.headers.get(
-            "content-type",
-            ""
-        )
+        content_type = response.headers.get("content-type", "")
 
         if "text/html" not in content_type:
-
             raise HTTPException(
-                status_code=400,
-                detail=(
-                    "This URL does not contain "
-                    "an HTML webpage."
-                )
+                status_code=400, detail=("This URL does not contain an HTML webpage.")
             )
 
         if len(response.content) > 2_000_000:
-
             raise HTTPException(
-                status_code=413,
-                detail="Webpage is too large to process."
+                status_code=413, detail="Webpage is too large to process."
             )
 
-        soup = BeautifulSoup(
-            response.text,
-            "html.parser"
-        )
+        soup = BeautifulSoup(response.text, "html.parser")
 
         # Remove common unwanted page elements
-        for element in soup([
-            "script",
-            "style",
-            "nav",
-            "footer",
-            "header",
-            "noscript",
-            "iframe",
-            "form"
-        ]):
+        for element in soup(
+            ["script", "style", "nav", "footer", "header", "noscript", "iframe", "form"]
+        ):
             element.decompose()
 
-        title = (
-            soup.title.get_text(" ", strip=True)
-            if soup.title
-            else ""
-        )
+        title = soup.title.get_text(" ", strip=True) if soup.title else ""
 
         # Prefer the actual article/main content.
         content_root = None
@@ -567,16 +473,13 @@ async def extract_job(request: ImportRequest):
             ".post-content",
             ".article-content",
             ".td-post-content",
-            "main"
+            "main",
         ]
 
         for selector in content_selectors:
-
             content_root = soup.select_one(selector)
 
-            if content_root and len(
-                content_root.get_text(" ", strip=True)
-            ) > 200:
+            if content_root and len(content_root.get_text(" ", strip=True)) > 200:
                 break
 
             content_root = None
@@ -593,39 +496,24 @@ async def extract_job(request: ImportRequest):
         ):
             element.decompose()
 
-        page_text = clean_text(
-            content_root.get_text(" ", strip=True)
-        )
+        page_text = clean_text(content_root.get_text(" ", strip=True))
 
         headings = [
             clean_text(item.get_text(" ", strip=True))
-            for item in content_root.find_all(
-                ["h1", "h2", "h3"]
-            )
+            for item in content_root.find_all(["h1", "h2", "h3"])
             if clean_text(item.get_text(" ", strip=True))
         ]
 
         links = []
 
         for link in content_root.find_all("a", href=True):
-
-            links.append({
-                "text": link.get_text(" ", strip=True),
-                "url": link["href"]
-            })
+            links.append({"text": link.get_text(" ", strip=True), "url": link["href"]})
 
         # First: normal extraction
-        details = extract_job_details(
-            title,
-            page_text,
-            links,
-            url
-        )
+        details = extract_job_details(title, page_text, links, url)
 
         # Second: optional AI fallback
-        details, ai_filled_fields, ai_used = (
-            await improve_with_ai(details, page_text)
-        )
+        details, ai_filled_fields, ai_used = await improve_with_ai(details, page_text)
 
         return {
             "success": True,
@@ -634,34 +522,22 @@ async def extract_job(request: ImportRequest):
             "headings": headings[:50],
             "ai_used": ai_used,
             "ai_filled_fields": ai_filled_fields,
-            "requires_admin_review": True
+            "requires_admin_review": True,
         }
 
     except HTTPException:
         raise
 
     except ValueError as error:
-
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        )
+        raise HTTPException(status_code=400, detail=str(error))
 
     except httpx.HTTPError:
-
-        raise HTTPException(
-            status_code=400,
-            detail="Unable to access this website."
-        )
+        raise HTTPException(status_code=400, detail="Unable to access this website.")
 
     except Exception as error:
-
-        print("Extraction error:", type(error).__name__)
+        print("Extraction error:", repr(error))
 
         raise HTTPException(
             status_code=500,
-            detail=(
-                "Something went wrong while "
-                "extracting the webpage."
-            )
+            detail=("Something went wrong while extracting the webpage."),
         )
