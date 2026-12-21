@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -173,14 +172,13 @@
     </header>
 
     <main>
-
       <!-- Universal Job Importer -->
       <section class="panel">
         <h2>Universal Job Importer</h2>
 
         <p class="import-note">
-          Paste a government recruitment webpage URL below.
-          The importer will extract available job details for admin review.
+          Paste a government recruitment webpage URL below. The importer will
+          extract available job details for admin review.
         </p>
 
         <input
@@ -189,11 +187,7 @@
           placeholder="Paste recruitment website URL"
         />
 
-        <button
-          type="button"
-          class="import-btn"
-          id="fetchJobBtn"
-        >
+        <button type="button" class="import-btn" id="fetchJobBtn">
           Fetch Job Details
         </button>
 
@@ -279,9 +273,7 @@
             ></textarea>
           </div>
 
-          <button class="submit-btn" type="submit">
-            Publish Job
-          </button>
+          <button class="submit-btn" type="submit">Publish Job</button>
 
           <p class="message" id="jobMessage"></p>
         </form>
@@ -340,9 +332,7 @@
             ></textarea>
           </div>
 
-          <button class="submit-btn" type="submit">
-            Publish Notice
-          </button>
+          <button class="submit-btn" type="submit">Publish Notice</button>
 
           <p class="message" id="noticeMessage"></p>
         </form>
@@ -359,7 +349,6 @@
         <h2>Published Notices</h2>
         <div id="noticesList">Loading notices...</div>
       </section>
-
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -368,7 +357,7 @@
     <script>
       const ADMIN_ID = "bc0b9c84-878b-4807-aff0-157974658bcf";
 
-      const API_BASE_URL = "https://jobsuchna-api.onrender.com";
+      const API_BASE_URL = "https://jobsuchna-api-parveen.onrender.com";
 
       let editingJobId = null;
       let editingNoticeId = null;
@@ -441,7 +430,7 @@
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
-                "Accept": "application/json",
+                Accept: "application/json",
               },
               body: JSON.stringify({ url }),
             });
@@ -450,7 +439,7 @@
 
             if (!response.ok) {
               throw new Error(
-                result.detail || "Unable to extract job details."
+                result.detail || "Unable to extract job details.",
               );
             }
 
@@ -471,16 +460,14 @@
             fillField("organization", details.organization);
 
             const categorySelect = form.elements["category"];
-            const extractedCategory = String(
-              details.category || ""
-            ).trim().toLowerCase();
+            const extractedCategory = String(details.category || "")
+              .trim()
+              .toLowerCase();
 
-            const categoryOption = Array.from(
-              categorySelect.options
-            ).find(
-              option =>
+            const categoryOption = Array.from(categorySelect.options).find(
+              (option) =>
                 option.value.toLowerCase() === extractedCategory ||
-                option.textContent.trim().toLowerCase() === extractedCategory
+                option.textContent.trim().toLowerCase() === extractedCategory,
             );
 
             if (categoryOption) {
@@ -493,10 +480,7 @@
             fillField("qualification", details.qualification);
 
             if (details.vacancies) {
-              const vacancyValue = String(details.vacancies).replace(
-                /,/g,
-                ""
-              );
+              const vacancyValue = String(details.vacancies).replace(/,/g, "");
 
               if (/^\d+$/.test(vacancyValue)) {
                 fillField("vacancies", vacancyValue);
@@ -522,12 +506,10 @@
 
             message.textContent =
               "Details extracted successfully. Admin review required.";
-
           } catch (error) {
             console.error("Job import error:", error);
 
-            message.textContent =
-              "Import failed: " + error.message;
+            message.textContent = "Import failed: " + error.message;
           } finally {
             button.disabled = false;
             button.textContent = "Fetch Job Details";
